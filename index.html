@@ -66,7 +66,9 @@ window.dash = (() => {
 @media (max-width: 900px) { .pcg-body { grid-template-columns: minmax(0, 1fr); } }
 .pcg-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .pcg-h2 { margin: 0; text-align: center; font-size: clamp(1.1rem, 2vw, 1.5rem); font-weight: 700; color: #2a2e38; }
-.pcg-regions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 14px; }
+.pcg-regions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 760px) { .pcg-regions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .pcg-regions { grid-template-columns: minmax(0, 1fr); } }
 .pcg-region { background: var(--paper); border-radius: 18px; box-shadow: 0 1px 4px rgba(20, 30, 60, .14); overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
 .pcg-region-h { color: #fff; text-align: center; font-weight: 700; font-size: 1.15rem; padding: 8px 10px; }
 .pcg-region-b { padding: 12px 14px 14px; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 8px; align-content: space-evenly; flex: 1; min-height: 9.5rem; }
@@ -107,6 +109,79 @@ window.dash = (() => {
 .pcg-matrix .pcg-reg td { background: #f4f5f8; font-weight: 700; color: #1d2f9a; }
 .pcg-matrix .pcg-tot { font-weight: 700; }
 .pcg-matrix .pcg-zero { color: var(--muted); }
+.pcg-pages { grid-column: 1 / -1; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
+.pcg-page-tab { font: inherit; font-size: .95rem; font-weight: 700; border: 1px solid var(--line); background: #fff; color: #1d2f9a; border-radius: 999px; padding: 6px 18px; cursor: pointer; box-shadow: 0 1px 3px rgba(20, 30, 60, .1); }
+.pcg-page-tab:hover { background: #eef2ff; }
+.pcg-page-tab[aria-selected="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+.pcg-page-tab:focus-visible { outline: 2px solid #1d2f9a; outline-offset: 2px; }
+.pcg-body > [hidden] { display: none !important; }
+.pcg-body > #pcg-monthly .pcg-tablebox, .pcg-body > #pcg-topics .pcg-tablebox { max-height: none; }
+.pcg-tabs { display: flex; gap: 4px; background: #eef0f6; border-radius: 10px; padding: 4px; }
+.pcg-tab { flex: 1; font: inherit; font-size: .85rem; font-weight: 600; border: 0; background: transparent; color: var(--muted); border-radius: 8px; padding: 6px 4px; cursor: pointer; white-space: nowrap; }
+.pcg-tab[aria-selected="true"] { background: var(--navy); color: #fff; }
+.pcg-tab:focus-visible { outline: 2px solid #1d2f9a; outline-offset: 1px; }
+.pcg-panel { display: flex; flex-direction: column; gap: 10px; }
+.pcg-panel[hidden] { display: none; }
+.pcg-center { text-align: center; margin: -4px 0 0; }
+.pcg-winners { display: flex; flex-direction: column; gap: 10px; }
+.pcg-month { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.pcg-month.sel { border-color: #1d2f9a; box-shadow: 0 0 0 1px #1d2f9a; }
+.pcg-month-h { display: flex; justify-content: space-between; align-items: center; background: #f4f5f8; padding: 6px 10px; font-weight: 700; font-size: .9rem; }
+.pcg-month-h span { font-weight: 500; font-size: .78rem; color: var(--muted); }
+.pcg-month-b { padding: 6px 10px 8px; display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 6px 8px; align-items: center; font-size: .85rem; }
+.pcg-month-b .pcg-wn { display: flex; flex-wrap: wrap; gap: 2px 6px; min-width: 0; }
+.pcg-month-b .pcg-wn .pcg-click { font-weight: 700; padding: 0 3px; }
+.pcg-month-b .pcg-wn small { color: var(--muted); font-size: .75rem; width: 100%; }
+.pcg-amt { font-weight: 700; color: var(--good); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.pcg-amt small { display: block; font-weight: 500; color: #b06a00; font-size: .7rem; }
+.pcg-tie { grid-column: 1 / -1; font-size: .74rem; color: #b06a00; background: #fff6e5; border-radius: 6px; padding: 2px 8px; margin-bottom: 2px; }
+.pcg-month-empty { padding: 8px 10px; font-size: .8rem; color: var(--muted); }
+.pcg-prize-period { text-align: center; background: #eef2ff; border-radius: 10px; padding: 6px; font-size: .9rem; }
+.pcg-prize-period b { font-size: 1.2rem; color: #1d2f9a; }
+.pcg-prize-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pcg-prize { border-radius: 10px; padding: 8px 4px; text-align: center; display: flex; flex-direction: column; align-items: center; font-size: .78rem; }
+.pcg-prize b { font-size: 1.5rem; line-height: 1.1; }
+.pcg-prize.p1 { background: #fff6dc; } .pcg-prize.p1 .pcg-prize-l { background: #e2a812; }
+.pcg-prize.p2 { background: #eef1f6; } .pcg-prize.p2 .pcg-prize-l { background: #2f5fd0; }
+.pcg-prize.p3 { background: #e9f7ee; } .pcg-prize.p3 .pcg-prize-l { background: #1f8a4c; }
+.pcg-prize .pcg-prize-l { color: #fff; border-radius: 999px; padding: 1px 8px; font-weight: 700; margin-bottom: 2px; }
+.pcg-prize-special { border: 1px solid var(--line); border-radius: 12px; padding: 10px; font-size: .85rem; display: flex; flex-direction: column; gap: 6px; }
+.pcg-prize-special b { font-size: 1.5rem; color: #1d2f9a; }
+.pcg-prize-special .pcg-prize-l { display: block; font-weight: 700; }
+.pcg-leader { font-size: .82rem; color: var(--muted); }
+.pcg-leader b { font-size: .95rem; color: var(--good); }
+.pcg-budget { width: 100%; border-collapse: collapse; font-size: .82rem; }
+.pcg-budget td { padding: 4px 2px; border-bottom: 1px solid var(--line); }
+.pcg-budget td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.pcg-budget .tot td { font-weight: 700; color: #1d2f9a; border-bottom: 0; font-size: .95rem; }
+.pcg-click { cursor: pointer; border-radius: 6px; transition: background .15s; }
+.pcg-click:hover, .pcg-click.pcg-hover { background: #eaf0ff; }
+.pcg-click:focus-visible { outline: 2px solid #1d2f9a; outline-offset: 1px; }
+.pcg-hint { font-size: .78rem; color: var(--muted); text-align: center; margin: -4px 0 0; }
+.pcg-modal-bg { position: fixed; inset: 0; background: rgba(11, 22, 96, .45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+.pcg-modal-bg[hidden] { display: none; }
+.pcg-modal { background: #fff; color: var(--ink); border-radius: 16px; width: min(680px, 100%); max-height: 86vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 12px 40px rgba(0, 0, 0, .3); font-family: "Noto Sans Thai", "Leelawadee UI", system-ui, sans-serif; }
+.pcg-modal-h { background: var(--navy, #0b1660); color: #fff; padding: 14px 18px; display: flex; align-items: flex-start; gap: 12px; }
+.pcg-modal-h h3 { margin: 0; font-size: 1.25rem; }
+.pcg-modal-h p { margin: 2px 0 0; font-size: .85rem; opacity: .85; }
+.pcg-modal-x { margin-left: auto; background: rgba(255, 255, 255, .15); color: #fff; border: 0; border-radius: 8px; width: 34px; height: 34px; font-size: 1.2rem; cursor: pointer; flex: none; }
+.pcg-modal-x:focus-visible { outline: 2px solid #fff; }
+.pcg-modal-sum { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 12px 18px; border-bottom: 1px solid #d9dce4; font-size: .9rem; }
+.pcg-modal-sum b { font-size: 1.3rem; color: #1d2f9a; font-variant-numeric: tabular-nums; }
+.pcg-trend-box { padding: 10px 18px 4px; border-bottom: 1px solid #d9dce4; flex: none; }
+.pcg-trend-t { font-weight: 700; font-size: .9rem; }
+.pcg-trend-t span { font-weight: 500; color: #5b6275; font-size: .8rem; margin-left: 6px; }
+.pcg-trend { min-height: 170px; }
+.pcg-trend svg { display: block; overflow: visible; }
+.pcg-trend .tk { font-size: 11px; fill: #5b6275; }
+.pcg-trend .vl { font-size: 12px; font-weight: 700; fill: #1b1f2a; }
+.pcg-modal-list { padding: 12px 18px 18px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+.pcg-item { border: 1px solid #d9dce4; border-radius: 12px; padding: 10px 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+.pcg-item.ok { border-left: 5px solid #1ed86c; }
+.pcg-item.no { border-left: 5px solid #c4c9d4; }
+.pcg-item-t { font-weight: 700; font-size: .98rem; }
+.pcg-item-m { font-size: .8rem; color: #5b6275; grid-column: 1; }
+.pcg-item .pcg-pill { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-size: .85rem; }
 .pcg-fail { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted); font-size: .8rem; grid-column: 1 / -1; }
 .pcg-fail::before { content: ""; width: .375rem; height: .375rem; border-radius: 50%; background: var(--bad); }
 </style>
@@ -125,17 +200,55 @@ window.dash = (() => {
   </header>
 
   <div class="pcg-body">
-    <section class="pcg-main" id="pcg-regions-section">
+    <nav class="pcg-pages" role="tablist" aria-label="หัวข้อของ Dashboard">
+      <button class="pcg-page-tab" role="tab" type="button" data-go="overview" aria-selected="true">ภาพรวม</button>
+      <button class="pcg-page-tab" role="tab" type="button" data-go="monthly" aria-selected="false" tabindex="-1">คะแนนรายเดือน</button>
+      <button class="pcg-page-tab" role="tab" type="button" data-go="topics" aria-selected="false" tabindex="-1">หัวข้อ Kaizen</button>
+    </nav>
+
+    <section class="pcg-main" id="pcg-regions-section" data-page="overview">
       <h2 class="pcg-h2" id="pcg-period-title">คะแนนสะสมแต่ละคลังสินค้า</h2>
+      <p class="pcg-hint">กดที่ชื่อคลังเพื่อดูหัวข้อ Kaizen ที่ได้คะแนน</p>
       <div class="pcg-regions" id="pcg-regions"></div>
     </section>
 
-    <aside class="pcg-rank" id="pcg-ranking">
-      <h3>Ranking คะแนนสะสมรวม</h3>
-      <div class="pcg-rank-list" id="pcg-rank-list"></div>
+    <aside class="pcg-rank" id="pcg-ranking" data-page="overview">
+      <div class="pcg-tabs" role="tablist" aria-label="แผงด้านขวา">
+        <button class="pcg-tab" role="tab" id="pcg-tab-rank" aria-controls="pcg-panel-rank" aria-selected="true" type="button">คะแนนรวม</button>
+        <button class="pcg-tab" role="tab" id="pcg-tab-win" aria-controls="pcg-panel-win" aria-selected="false" tabindex="-1" type="button">ผู้ชนะรายเดือน</button>
+        <button class="pcg-tab" role="tab" id="pcg-tab-prize" aria-controls="pcg-panel-prize" aria-selected="false" tabindex="-1" type="button">รางวัล</button>
+      </div>
+      <div class="pcg-panel" role="tabpanel" id="pcg-panel-rank" aria-labelledby="pcg-tab-rank">
+        <h3>Ranking คะแนนสะสมรวม</h3>
+        <div class="pcg-rank-list" id="pcg-rank-list"></div>
+      </div>
+      <div class="pcg-panel" role="tabpanel" id="pcg-panel-win" aria-labelledby="pcg-tab-win" hidden>
+        <h3>ผู้ชนะประจำเดือน</h3>
+        <p class="pcg-note pcg-center">รางวัลที่ 1 · 500 บาท &nbsp; รางวัลที่ 2 · 200 บาท &nbsp; รางวัลที่ 3 · 100 บาท<br>คะแนนเท่ากันแบ่งรางวัลเท่า ๆ กัน</p>
+        <div class="pcg-winners" id="pcg-winners"></div>
+      </div>
+      <div class="pcg-panel" role="tabpanel" id="pcg-panel-prize" aria-labelledby="pcg-tab-prize" hidden>
+        <h3>เงินรางวัล Kaizen Logistics 2026</h3>
+        <p class="pcg-note pcg-center">ส่งเสริมการเสนอแนวคิด Kaizen และการปรับปรุงงานอย่างต่อเนื่อง ฝ่าย Logistics</p>
+        <div class="pcg-prize-period">เดือนละ <b>800</b> บาท · ก.ค.–ธ.ค. 2569 · 6 เดือน</div>
+        <div class="pcg-prize-grid">
+          <div class="pcg-prize p1"><span class="pcg-prize-l">รางวัลที่ 1</span><b>500</b><span>บาท</span></div>
+          <div class="pcg-prize p2"><span class="pcg-prize-l">รางวัลที่ 2</span><b>200</b><span>บาท</span></div>
+          <div class="pcg-prize p3"><span class="pcg-prize-l">รางวัลที่ 3</span><b>100</b><span>บาท</span></div>
+        </div>
+        <div class="pcg-prize-special">
+          <div><span class="pcg-prize-l">รางวัลพิเศษคะแนนสะสมสูงสุด</span><b>1,000</b> บาท</div>
+          <div class="pcg-leader" id="pcg-leader"></div>
+        </div>
+        <table class="pcg-budget">
+          <tr><td>เงินรางวัลรายเดือน 800 × 6 เดือน</td><td>4,800</td></tr>
+          <tr><td>รางวัลพิเศษสะสม</td><td>1,000</td></tr>
+          <tr class="tot"><td>งบประมาณรวมทั้งหมด</td><td>5,800 บาท</td></tr>
+        </table>
+      </div>
     </aside>
 
-    <section class="pcg-strip" id="pcg-summary">
+    <section class="pcg-strip" id="pcg-summary" data-page="overview">
       <div class="pcg-kpi">
         <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 8h24v14a12 12 0 0 1-24 0z" fill="#f2b51c" stroke="#1b1f2a" stroke-width="2"/><path d="M20 12h-8c0 8 4 12 9 12M44 12h8c0 8-4 12-9 12" fill="none" stroke="#1b1f2a" stroke-width="2"/><path d="M32 34v10M24 54h16l-2-10H26z" fill="#f2b51c" stroke="#1b1f2a" stroke-width="2"/><path d="M32 13l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6z" fill="#e8463a"/></svg>
         <div class="pcg-kpi-t"><span class="pcg-kpi-l">คะแนนสะสมทั้งหมด</span><span class="pcg-kpi-n"><span class="pcg-k" data-field="total">—</span><small>คะแนน</small></span></div>
@@ -154,7 +267,7 @@ window.dash = (() => {
       </div>
     </section>
 
-    <section class="pcg-topics" id="pcg-monthly">
+    <section class="pcg-topics" id="pcg-monthly" data-page="monthly" hidden>
       <h3>คะแนนรายเดือนแต่ละคลัง</h3>
       <span class="pcg-note">คะแนนตามชีตประเมินคะแนน แยกตามเดือน · คอลัมน์ที่ไฮไลต์คือเดือนที่เลือก</span>
       <div class="pcg-tablebox">
@@ -162,7 +275,7 @@ window.dash = (() => {
       </div>
     </section>
 
-    <section class="pcg-topics" id="pcg-topics">
+    <section class="pcg-topics" id="pcg-topics" data-page="topics" hidden>
       <h3>หัวข้อ Kaizen ที่ประเมิน</h3>
       <span class="pcg-note">หัวข้อผ่านเมื่อกรรมการเห็นชอบอย่างน้อย 5 จาก 8 เสียง แล้วได้คะแนนตามหมวดหมู่ · แสดงตามเดือนที่เลือก</span>
       <div class="pcg-tablebox">
@@ -181,6 +294,20 @@ window.dash = (() => {
     </section>
   </div>
   <div class="pcg-foot" id="pcg-foot"></div>
+  <div class="pcg-modal-bg" id="pcg-modal-bg" hidden>
+    <div class="pcg-modal" role="dialog" aria-modal="true" aria-labelledby="pcg-modal-title">
+      <div class="pcg-modal-h">
+        <div><h3 id="pcg-modal-title"></h3><p id="pcg-modal-sub"></p></div>
+        <button class="pcg-modal-x" id="pcg-modal-x" type="button" aria-label="ปิด">✕</button>
+      </div>
+      <div class="pcg-modal-sum" id="pcg-modal-sum"></div>
+      <div class="pcg-trend-box">
+        <div class="pcg-trend-t">แนวโน้มคะแนนรายเดือน <span id="pcg-trend-total"></span></div>
+        <div class="pcg-trend" id="pcg-trend"></div>
+      </div>
+      <div class="pcg-modal-list" id="pcg-modal-list"></div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -278,12 +405,230 @@ window.dash = (() => {
     s.append(r1, c1, t); return s;
   }
 
+  // ----- Warehouse detail popup -----
+  let currentPeriod = 'all';
+  const modalBg = document.getElementById('pcg-modal-bg');
+  let lastFocus = null;
+  function closeDetail() { modalBg.hidden = true; if (lastFocus) lastFocus.focus(); }
+  document.getElementById('pcg-modal-x').addEventListener('click', closeDetail);
+  modalBg.addEventListener('click', (e) => { if (e.target === modalBg) closeDetail(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modalBg.hidden) closeDetail(); });
+
+  function openDetail(r, forPeriod) {
+    lastFocus = document.activeElement;
+    const period = forPeriod || currentPeriod;
+    const d = dash.data('kaizen_topics');
+    const list = (d.data || [])
+      .filter((t) => t.warehouse === r.warehouse && t.topic)
+      .filter((t) => period === 'all' || t.round === period || (period.length === 4 && t.round.startsWith(period)))
+      .sort((a, b) => d3.ascending(a.round, b.round) || (Number(b.result_points) || 0) - (Number(a.result_points) || 0));
+    const passed = list.filter((t) => Number(t.result_points) > 0);
+    const periodText = period === 'all' ? 'สะสมทั้งหมด' : period.length === 4 ? `ปี ${period}` : `เดือน ${monthLabel(period)}`;
+    document.getElementById('pcg-modal-title').textContent = r.warehouse;
+    document.getElementById('pcg-modal-sub').textContent = `${r.region} · ${periodText}`;
+    const sum = document.getElementById('pcg-modal-sum');
+    const stat = (label, value) => { const s = el('span'); s.append(el('b', null, value), document.createTextNode(' ' + label)); return s; };
+    sum.replaceChildren(stat('คะแนน', fmt(r.score)), stat('หัวข้อที่ส่ง', fmt(list.length)), stat('หัวข้อที่ผ่าน', fmt(passed.length)));
+    const box = document.getElementById('pcg-modal-list');
+    box.replaceChildren();
+    for (const t of list) {
+      const pts = Number(t.result_points) || 0;
+      const item = el('div', 'pcg-item ' + (pts > 0 ? 'ok' : 'no'));
+      item.append(
+        el('div', 'pcg-item-t', t.topic),
+        el('span', 'pcg-pill ' + (pts > 0 ? 'ok' : 'no'), pts > 0 ? `+${pts} คะแนน` : 'ไม่ผ่าน'),
+        el('div', 'pcg-item-m', `${monthLabel(t.round)} · ${t.category || '-'} · ${t.department || '-'} · เห็นชอบ ${t.votes_yes}/${t.voters} เสียง`)
+      );
+      box.appendChild(item);
+    }
+    if (!list.length) box.appendChild(el('div', 'pcg-note', 'ไม่มีหัวข้อ Kaizen ที่ส่งในช่วงนี้'));
+    modalBg.hidden = false;
+    drawTrend(r, period);
+    document.getElementById('pcg-modal-x').focus();
+  }
+
+  // Monthly score trend for one warehouse: bars per month plus a line through them
+  function drawTrend(r, period) {
+    const box = document.getElementById('pcg-trend');
+    box.replaceChildren();
+    const all = dash.data('wh_period').data || [];
+    const dataMonths = new Set(all.map((x) => x.period).filter((x) => x.length === 7));
+    const months = [...new Set([...PROGRAM_MONTHS, ...dataMonths])].sort();
+    const pts = months.map((m) => {
+      const row = all.find((x) => x.period === m && x.warehouse === r.warehouse);
+      return { m, has: dataMonths.has(m), score: row ? row.score : 0 };
+    });
+    const total = d3.sum(pts, (p) => p.score);
+    document.getElementById('pcg-trend-total').textContent = `· รวม ${fmt(total)} คะแนน`;
+    const W = Math.max(280, box.clientWidth), H = 170, mt = 20, mb = 24, ml = 22, mr = 6;
+    const x = d3.scaleBand(months, [ml, W - mr]).padding(0.32);
+    const y = d3.scaleLinear([0, Math.max(5, d3.max(pts, (p) => p.score) || 0)], [H - mb, mt]).nice();
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`)
+      .attr('role', 'img').attr('aria-label', `แนวโน้มคะแนนรายเดือนของ ${r.warehouse}`);
+    const ticks = y.ticks(4).filter(Number.isInteger);
+    svg.append('g').selectAll('line').data(ticks).join('line')
+      .attr('x1', ml).attr('x2', W - mr).attr('y1', (v) => y(v)).attr('y2', (v) => y(v))
+      .attr('stroke', '#e3e6ec').attr('stroke-width', 1);
+    svg.append('g').selectAll('text').data(ticks).join('text').attr('class', 'tk')
+      .attr('x', ml - 6).attr('y', (v) => y(v)).attr('dy', '0.32em').attr('text-anchor', 'end').text((v) => v);
+    const bw = Math.min(34, x.bandwidth());
+    const cx = (p) => x(p.m) + x.bandwidth() / 2;
+    const withData = pts.filter((p) => p.has);
+    svg.append('g').selectAll('rect').data(withData).join('rect')
+      .attr('x', (p) => cx(p) - bw / 2).attr('width', bw)
+      .attr('y', (p) => y(p.score)).attr('height', (p) => Math.max(0, y(0) - y(p.score)))
+      .attr('rx', 4).attr('fill', (p) => (p.m === period ? '#0f7a3a' : '#1ed86c'));
+    if (withData.length > 1) {
+      svg.append('path').datum(withData)
+        .attr('d', d3.line().x(cx).y((p) => y(p.score)))
+        .attr('fill', 'none').attr('stroke', '#1d2f9a').attr('stroke-width', 2)
+        .attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round');
+    }
+    svg.append('g').selectAll('circle').data(withData).join('circle')
+      .attr('cx', cx).attr('cy', (p) => y(p.score)).attr('r', 3.5)
+      .attr('fill', '#fff').attr('stroke', '#1d2f9a').attr('stroke-width', 2);
+    svg.append('g').selectAll('text').data(pts).join('text')
+      .attr('class', (p) => (p.has ? 'vl' : 'tk'))
+      .attr('x', cx).attr('y', (p) => (p.has ? y(p.score) - 9 : y(0) - 6)).attr('text-anchor', 'middle')
+      .text((p) => (p.has ? fmt(p.score) : '–'));
+    svg.append('g').selectAll('text').data(pts).join('text').attr('class', 'tk')
+      .attr('x', cx).attr('y', H - 6).attr('text-anchor', 'middle')
+      .attr('font-weight', (p) => (p.m === period ? 700 : 400))
+      .text((p) => THAI_MON[Number(p.m.slice(5, 7)) - 1]);
+  }
+
+  // Make the cells of one warehouse row act as one button
+  function clickable(cells, r, forPeriod) {
+    const on = () => cells.forEach((c) => c.classList.add('pcg-hover'));
+    const off = () => cells.forEach((c) => c.classList.remove('pcg-hover'));
+    cells.forEach((c, i) => {
+      c.classList.add('pcg-click');
+      c.addEventListener('click', () => openDetail(r, forPeriod));
+      c.addEventListener('mouseenter', on); c.addEventListener('mouseleave', off);
+      if (i === 0) {
+        c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-label', `ดูหัวข้อ Kaizen ของ ${r.warehouse}`);
+        c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(r, forPeriod); } });
+      }
+    });
+  }
+
+  // ----- Page tabs (overview / monthly / topics) -----
+  const PAGES = ['overview', 'monthly', 'topics'];
+  const pageTabs = [...document.querySelectorAll('.pcg-page-tab')];
+  function showPage(name, focus) {
+    if (!PAGES.includes(name)) name = 'overview';
+    pageTabs.forEach((b) => {
+      const on = b.dataset.go === name;
+      b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+      if (on && focus) b.focus();
+    });
+    document.querySelectorAll('.pcg-body > [data-page]').forEach((s) => { s.hidden = s.dataset.page !== name; });
+    dash.setLink(name);
+  }
+  pageTabs.forEach((b, i) => {
+    b.addEventListener('click', () => showPage(b.dataset.go));
+    b.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const n = (i + (e.key === 'ArrowRight' ? 1 : -1) + PAGES.length) % PAGES.length;
+        showPage(PAGES[n], true);
+      }
+    });
+  });
+  if (PAGES.includes(location.hash.slice(1))) showPage(location.hash.slice(1));
+
+  // ----- Right-side tabs -----
+  const TABS = ['rank', 'win', 'prize'];
+  function showTab(name, focus) {
+    TABS.forEach((t) => {
+      const tab = document.getElementById('pcg-tab-' + t);
+      const on = t === name;
+      tab.setAttribute('aria-selected', String(on)); tab.tabIndex = on ? 0 : -1;
+      document.getElementById('pcg-panel-' + t).hidden = !on;
+      if (on && focus) tab.focus();
+    });
+  }
+  TABS.forEach((t, i) => {
+    const tab = document.getElementById('pcg-tab-' + t);
+    tab.addEventListener('click', () => showTab(t));
+    tab.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const n = (i + (e.key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length;
+        showTab(TABS[n], true);
+      }
+    });
+  });
+
+  // ----- Rewards (from the approved Kaizen Logistics 2026 budget) -----
+  const PRIZES = [500, 200, 100];
+  const PROGRAM_MONTHS = ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'];
+  const THAI_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  const baht = (v) => (Number.isInteger(v) ? fmt(v) : d3.format(',.2f')(v));
+  const thaiMonth = (m) => `${THAI_MON[Number(m.slice(5, 7)) - 1]} ${Number(m.slice(0, 4)) + 543}`;
+
+  // Places 1-3 by distinct score (ties share a place), only scores above 0
+  function placesFor(rows) {
+    const scores = [...new Set(rows.filter((r) => r.score > 0).map((r) => r.score))].sort((a, b) => b - a).slice(0, 3);
+    return scores.map((s, i) => ({ place: i + 1, score: s, prize: PRIZES[i], rows: rows.filter((r) => r.score === s).sort((a, b) => a.order - b.order) }));
+  }
+
+  function drawWinners(all, period) {
+    const box = document.getElementById('pcg-winners');
+    box.replaceChildren();
+    const dataMonths = new Set(all.map((r) => r.period).filter((x) => x.length === 7));
+    for (const m of PROGRAM_MONTHS) {
+      const card = el('div', 'pcg-month' + (m === period ? ' sel' : ''));
+      const h = el('div', 'pcg-month-h', thaiMonth(m));
+      const rows = all.filter((r) => r.period === m);
+      const places = dataMonths.has(m) ? placesFor(rows) : [];
+      const paid = places.reduce((a, p) => a + p.prize, 0);
+      h.appendChild(el('span', null, dataMonths.has(m) ? `จ่าย ${baht(paid)} / 800 บาท` : 'งบ 800 บาท'));
+      card.appendChild(h);
+      if (!dataMonths.has(m)) { card.appendChild(el('div', 'pcg-month-empty', 'ยังไม่มีผลประเมิน')); box.appendChild(card); continue; }
+      if (!places.length) { card.appendChild(el('div', 'pcg-month-empty', 'ไม่มีหัวข้อที่ผ่านการประเมิน')); box.appendChild(card); continue; }
+      const b = el('div', 'pcg-month-b');
+      for (const p of places) {
+        // Tied warehouses share the place's prize equally
+        const share = p.prize / p.rows.length;
+        p.rows.forEach((r, i) => {
+          const md = el('span'); if (i === 0) md.appendChild(medal(p.place));
+          const names = el('div', 'pcg-wn');
+          const n = el('span', null, r.warehouse); names.appendChild(n); clickable([n], r, m);
+          names.appendChild(el('small', null, `${fmt(p.score)} คะแนน`));
+          b.append(md, names, el('div', 'pcg-amt', `${baht(share)} บาท`));
+        });
+        if (p.rows.length > 1) b.appendChild(el('div', 'pcg-tie', `เสมอ ${p.rows.length} คลัง · แบ่งรางวัลที่ ${p.place} (${fmt(p.prize)} บาท) เท่า ๆ กัน`));
+      }
+      card.appendChild(b);
+      box.appendChild(card);
+    }
+  }
+
+  function drawLeader(all) {
+    const box = document.getElementById('pcg-leader');
+    const by = new Map();
+    all.filter((r) => PROGRAM_MONTHS.includes(r.period)).forEach((r) => {
+      const o = by.get(r.warehouse) || { ...r, score: 0 };
+      o.score += r.score; by.set(r.warehouse, o);
+    });
+    const rows = [...by.values()];
+    const hi = d3.max(rows, (r) => r.score) || 0;
+    box.replaceChildren();
+    if (!hi) { box.textContent = 'ยังไม่มีคลังที่ได้คะแนนในช่วงโครงการ'; return; }
+    const lead = rows.filter((r) => r.score === hi).sort((a, b) => a.order - b.order);
+    box.append(document.createTextNode('ผู้นำตอนนี้ (สะสม ก.ค.–ธ.ค. 2569): '));
+    lead.forEach((r, i) => { if (i) box.append(document.createTextNode(', ')); box.append(el('b', null, r.warehouse)); });
+    box.append(document.createTextNode(` · ${fmt(hi)} คะแนน`));
+    if (lead.length > 1) box.append(el('div', null, `เสมอ ${lead.length} คลัง · ถ้าจบโครงการแบบนี้ จะได้คลังละ ${baht(1000 / lead.length)} บาท`));
+  }
+
   function barRow(b, r, scaleMax) {
     const cell = el('div', 'pcg-barcell');
     const bar = el('span', 'pcg-bar');
     bar.style.width = r.score > 0 ? `calc((100% - 2.5rem) * ${(r.score / scaleMax).toFixed(4)})` : '0px';
     cell.append(bar, el('span', 'pcg-v', fmt(r.score)));
-    b.append(el('span', 'pcg-wh', r.warehouse), cell);
+    const name = el('span', 'pcg-wh', r.warehouse);
+    b.append(name, cell);
+    clickable([name, cell], r);
   }
 
   function drawRegions(rows, scaleMax) {
@@ -315,7 +660,9 @@ window.dash = (() => {
       bar.style.width = r.score > 0 ? `calc((100% - 2rem) * ${(r.score / scaleMax).toFixed(4)})` : '0px';
       bar.style.height = '12px';
       cell.append(bar, el('span', 'pcg-v', fmt(r.score)));
-      box.append(m, el('span', 'pcg-wh', r.warehouse), cell);
+      const name = el('span', 'pcg-wh', r.warehouse);
+      box.append(m, name, cell);
+      clickable([name, cell, m], r);
     }
   }
 
@@ -393,6 +740,7 @@ window.dash = (() => {
       drawKpi(period); drawTopics(period); return;
     }
     const all = w.data || [];
+    currentPeriod = period;
     drawFilters(all, p);
     const rows = all.filter((r) => r.period === period);
     const scaleMax = Math.max(5, d3.max(rows, (r) => r.score) || 0);
@@ -400,6 +748,8 @@ window.dash = (() => {
     drawRanking(rows, scaleMax);
     drawKpi(period);
     drawMatrix(all, period);
+    drawWinners(all, period);
+    drawLeader(all);
     drawTopics(period);
   });
 })();
