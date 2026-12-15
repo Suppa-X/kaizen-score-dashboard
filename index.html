@@ -115,6 +115,33 @@ window.dash = (() => {
 .pcg-page-tab[aria-selected="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
 .pcg-page-tab:focus-visible { outline: 2px solid #1d2f9a; outline-offset: 2px; }
 .pcg-body > [hidden] { display: none !important; }
+.pcg-wk-k { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 4px 0 6px; }
+.pcg-wk-c { border-radius: 16px; padding: 14px 18px; background: #fff; border: 1px solid var(--line); border-top: 5px solid var(--c); }
+.pcg-wk-c b { display: block; font-size: 2.4rem; line-height: 1.1; color: var(--c); font-weight: 800; }
+.pcg-wk-c span { font-weight: 700; } .pcg-wk-c small { display: block; color: var(--muted); font-size: .8rem; }
+.pcg-wk-bar { height: 8px; background: #eef0f4; border-radius: 99px; margin-top: 8px; overflow: hidden; } .pcg-wk-bar i { display: block; height: 100%; background: var(--c); }
+.pcg-wk-tools { display: flex; gap: 6px; justify-content: flex-end; }
+.pcg-wk-btn { font: inherit; font-size: .8rem; font-weight: 700; border: 1px solid var(--line); background: #fff; color: #1d2f9a; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.pcg-wk-rg { margin-top: 10px; }
+.pcg-wk-rgh { display: flex; justify-content: space-between; align-items: center; background: var(--navy); color: #fff; border-radius: 10px; padding: 8px 14px; font-weight: 700; }
+.pcg-wk-rgh span { font-weight: 600; font-size: .85rem; opacity: .85; }
+.pcg-wk details { border-bottom: 1px solid var(--line); }
+.pcg-wk summary { list-style: none; display: grid; grid-template-columns: 22px minmax(120px, 1.2fr) 2fr 70px 70px 80px; align-items: center; gap: 10px; padding: 9px 10px; cursor: pointer; }
+.pcg-wk summary::-webkit-details-marker { display: none; }
+.pcg-wk summary:hover { background: #f5f7ff; }
+.pcg-wk .ar { color: #1d2f9a; transition: transform .15s; } .pcg-wk details[open] .ar { transform: rotate(90deg); }
+.pcg-wk .nm { font-weight: 700; } .pcg-wk .num { text-align: right; font-variant-numeric: tabular-nums; font-size: .85rem; }
+.pcg-wk .num b { font-size: 1.05rem; }
+.pcg-wk .sb { display: flex; height: 14px; border-radius: 6px; overflow: hidden; background: #eef0f4; }
+.pcg-wk .sb i:first-child { background: #16a34a; } .pcg-wk .sb i:last-child { background: #93c5fd; }
+.pcg-wk .none summary .nm { color: var(--bad); } .pcg-wk .none .sb { background: repeating-linear-gradient(45deg, #fee2e2 0 6px, #fff 6px 12px); }
+.pcg-wk ol { margin: 0 0 10px 42px; padding: 0; }
+.pcg-wk li { display: grid; grid-template-columns: 60px 1fr 150px 50px 80px; gap: 10px; align-items: center; padding: 6px 10px; border-radius: 8px; font-size: .88rem; }
+.pcg-wk li:nth-child(odd) { background: #f8f9fc; }
+.pcg-wk li .m { color: var(--muted); font-size: .8rem; } .pcg-wk li .c { color: var(--muted); font-size: .8rem; }
+.pcg-wk .lg { display: flex; gap: 14px; font-size: .8rem; color: var(--muted); margin: 6px 0 0; }
+.pcg-wk .lg i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
+@media (max-width: 760px) { .pcg-wk-k { grid-template-columns: repeat(2, 1fr); } .pcg-wk summary { grid-template-columns: 18px 1fr 60px 60px 70px; } .pcg-wk summary .sb { display: none; } .pcg-wk li { grid-template-columns: 1fr 70px; } .pcg-wk li .m, .pcg-wk li .c, .pcg-wk li .v { display: none; } .pcg-wk ol { margin-left: 10px; } }
 .pcg-tbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 2px 0 4px; }
 .pcg-tbar label { display: flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 700; color: #1d2f9a; }
 .pcg-tbar select { font: inherit; font-size: .88rem; border: 1px solid var(--line); border-radius: 10px; padding: 5px 10px; background: #fff; color: var(--ink); min-width: 170px; }
@@ -212,6 +239,7 @@ window.dash = (() => {
   <div class="pcg-body">
     <nav class="pcg-pages" role="tablist" aria-label="หัวข้อของ Dashboard">
       <button class="pcg-page-tab" role="tab" type="button" data-go="overview" aria-selected="true">ภาพรวม</button>
+      <button class="pcg-page-tab" role="tab" type="button" data-go="works" aria-selected="false" tabindex="-1">สรุปผลงาน</button>
       <button class="pcg-page-tab" role="tab" type="button" data-go="monthly" aria-selected="false" tabindex="-1">คะแนนรายเดือน</button>
       <button class="pcg-page-tab" role="tab" type="button" data-go="topics" aria-selected="false" tabindex="-1">หัวข้อ Kaizen</button>
     </nav>
@@ -275,6 +303,14 @@ window.dash = (() => {
         <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8L58 54H6z" fill="#f2b51c" stroke="#1b1f2a" stroke-width="2" stroke-linejoin="round"/><path d="M32 24v16" stroke="#1b1f2a" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="47" r="3" fill="#1b1f2a"/></svg>
         <div class="pcg-kpi-t"><span class="pcg-kpi-l">คลังที่ได้คะแนนต่ำสุด</span><span class="pcg-kpi-name pcg-bad pcg-k" data-field="low_wh">—</span><span class="pcg-kpi-n pcg-bad"><span class="pcg-k" data-field="low_score">—</span><small>คะแนน</small></span><span class="pcg-note" id="pcg-low-ties" hidden>และอีก <span class="pcg-k" data-field="low_ties">—</span> คลังที่คะแนนเท่ากัน</span></div>
       </div>
+    </section>
+
+    <section class="pcg-topics" id="pcg-works" data-page="works" hidden>
+      <h3>สรุปผลงาน Kaizen</h3>
+      <span class="pcg-note" id="pcg-wk-note"></span>
+      <div class="pcg-wk-k" id="pcg-wk-k"></div>
+      <div class="pcg-wk-tools"><button type="button" class="pcg-wk-btn" data-wkall="1">▾ กางทั้งหมด</button><button type="button" class="pcg-wk-btn" data-wkall="0">▸ พับทั้งหมด</button></div>
+      <div id="pcg-wk-list"></div>
     </section>
 
     <section class="pcg-topics" id="pcg-monthly" data-page="monthly" hidden>
@@ -534,7 +570,7 @@ window.dash = (() => {
   }
 
   // ----- Page tabs (overview / monthly / topics) -----
-  const PAGES = ['overview', 'monthly', 'topics'];
+  const PAGES = ['overview', 'works', 'monthly', 'topics'];
   const pageTabs = [...document.querySelectorAll('.pcg-page-tab')];
   function showPage(name, focus) {
     if (!PAGES.includes(name)) name = 'overview';
@@ -727,6 +763,59 @@ window.dash = (() => {
     }
   }
 
+  const wkOpen = new Set();
+  function drawWorks(period) {
+    const d = dash.data('kaizen_topics'); const box = document.getElementById('pcg-wk-list'); box.replaceChildren(); box.className = 'pcg-wk';
+    const K = document.getElementById('pcg-wk-k'); K.replaceChildren();
+    if (d.status !== 'ok') { box.appendChild(el('div', 'pcg-fail', 'โหลดข้อมูลไม่สำเร็จ')); return; }
+    const all = d.data || [];
+    const inP = (t) => period === 'all' || t.round === period || (period.length === 4 && t.round.startsWith(period));
+    const P = (t) => Number(t.result_points) || 0;
+    const order = [], regOf = {};
+    for (const t of all) if (!(t.warehouse in regOf)) { regOf[t.warehouse] = t.region; order.push(t.warehouse); }
+    const regs = [...new Set(order.map((w) => regOf[w]))];
+    const L = all.filter((t) => t.topic && inP(t)), ok = L.filter((t) => P(t) > 0);
+    const whSent = new Set(L.map((t) => t.warehouse));
+    const pts = ok.reduce((a, t) => a + P(t), 0), pct = L.length ? Math.round(ok.length / L.length * 100) : 0;
+    document.getElementById('pcg-wk-note').textContent = (period === 'all' ? 'ทุกเดือน (สะสม)' : period.length === 4 ? `ปี ${period}` : `เดือน ${monthLabel(period)}`) + ' · กดชื่อคลังเพื่อดูหัวข้อที่ส่ง';
+    const card = (c, n, lab, sm, bar) => { const x = el('div', 'pcg-wk-c'); x.style.setProperty('--c', c); x.append(el('b', null, n), el('span', null, lab), el('small', null, sm)); if (bar != null) { const b = el('div', 'pcg-wk-bar'), i = el('i'); i.style.width = bar + '%'; b.appendChild(i); x.appendChild(b); } return x; };
+    K.append(card('#1d4ed8', L.length, 'ผลงานที่ส่งทั้งหมด', `จาก ${whSent.size} คลัง`),
+      card('#16a34a', ok.length, 'ผลงานที่ผ่าน', `ผ่าน ${pct}% ของที่ส่ง`, pct),
+      card('#7c3aed', pts, 'คะแนนรวม', `เฉลี่ย ${order.length ? (pts / order.length).toFixed(1) : 0} คะแนน / คลัง`),
+      card('#dc2626', `${whSent.size}/${order.length}`, 'คลังที่ส่งผลงาน', `ยังไม่ส่ง ${order.length - whSent.size} คลัง`, order.length ? whSent.size / order.length * 100 : 0));
+    const mx = Math.max(1, ...order.map((w) => L.filter((t) => t.warehouse === w).length));
+    const lg = el('div', 'lg'); lg.innerHTML = '<span><i style="background:#16a34a"></i>ผ่าน</span><span><i style="background:#93c5fd"></i>ไม่ผ่าน</span>'; box.appendChild(lg);
+    for (const r of regs) {
+      const ws = order.filter((w) => regOf[w] === r), rl = L.filter((t) => regOf[t.warehouse] === r), ro = rl.filter((t) => P(t) > 0);
+      const g = el('div', 'pcg-wk-rg'), h = el('div', 'pcg-wk-rgh', r);
+      h.appendChild(el('span', null, `ส่ง ${rl.length} · ผ่าน ${ro.length} · ${ro.reduce((a, t) => a + P(t), 0)} คะแนน`)); g.appendChild(h);
+      for (const w of ws) {
+        const ts = L.filter((t) => t.warehouse === w).sort((a, b) => d3.ascending(a.round, b.round) || P(b) - P(a)), tp = ts.filter((t) => P(t) > 0);
+        const det = el('details', ts.length ? null : 'none'); det.open = wkOpen.has(w);
+        det.addEventListener('toggle', () => { det.open ? wkOpen.add(w) : wkOpen.delete(w); });
+        const sm = el('summary'); sm.append(el('span', 'ar', '▸'), el('span', 'nm', w));
+        const sb = el('div', 'sb'); sb.style.width = Math.max(6, ts.length / mx * 100) + '%';
+        if (ts.length) { const a = el('i'), b = el('i'); a.style.width = tp.length / ts.length * 100 + '%'; b.style.width = (ts.length - tp.length) / ts.length * 100 + '%'; sb.append(a, b); }
+        sm.appendChild(sb);
+        const n1 = el('span', 'num'); n1.append(el('b', null, ts.length), ' ส่ง');
+        const n2 = el('span', 'num'); n2.append(el('b', null, tp.length), ' ผ่าน');
+        sm.append(n1, n2, el('span', 'num', ts.length ? `${tp.reduce((a, t) => a + P(t), 0)} คะแนน` : 'ยังไม่ส่ง'));
+        det.appendChild(sm);
+        const ol = el('ol');
+        if (!ts.length) ol.appendChild(el('li', 'pcg-note', 'ยังไม่ได้ส่งผลงานในช่วงนี้'));
+        for (const t of ts) {
+          const li = el('li'); const pv = P(t), pill = el('span', 'pcg-pill ' + (pv > 0 ? 'ok' : 'no'), pv > 0 ? `ผ่าน · ${pv}` : 'ไม่ผ่าน');
+          li.append(el('span', 'm', monthLabel(t.round)), el('span', null, t.topic), el('span', 'c', t.category), el('span', 'c v', `${t.votes_yes}/${t.voters}`), pill); ol.appendChild(li);
+        }
+        det.appendChild(ol); g.appendChild(det);
+      }
+      box.appendChild(g);
+    }
+  }
+  document.querySelectorAll('[data-wkall]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('#pcg-wk-list details').forEach((x) => { x.open = b.dataset.wkall === '1'; });
+  }));
+
   let tWh = 'all', tSort = 'wh', tPer = 'all';
   function drawTopics(period) {
     tPer = period;
@@ -797,7 +886,7 @@ window.dash = (() => {
     document.getElementById('pcg-foot').textContent = gen ? `ข้อมูลจาก Kaizen Score Data.xlsx · อัปเดตเมื่อ ${gen}` : '';
     if (w.status !== 'ok') {
       failLine(document.getElementById('pcg-regions')); failLine(document.getElementById('pcg-rank-list'));
-      drawKpi(period); drawTopics(period); return;
+      drawKpi(period); drawTopics(period); drawWorks(period); return;
     }
     const all = w.data || [];
     currentPeriod = period;
@@ -811,6 +900,7 @@ window.dash = (() => {
     drawWinners(all, period);
     drawLeader(all);
     drawTopics(period);
+    drawWorks(period);
   });
 })();
 </script>
