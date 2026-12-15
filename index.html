@@ -115,6 +115,16 @@ window.dash = (() => {
 .pcg-page-tab[aria-selected="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
 .pcg-page-tab:focus-visible { outline: 2px solid #1d2f9a; outline-offset: 2px; }
 .pcg-body > [hidden] { display: none !important; }
+.pcg-tbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 2px 0 4px; }
+.pcg-tbar label { display: flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 700; color: #1d2f9a; }
+.pcg-tbar select { font: inherit; font-size: .88rem; border: 1px solid var(--line); border-radius: 10px; padding: 5px 10px; background: #fff; color: var(--ink); min-width: 170px; }
+.pcg-tbar .pcg-tsum { margin-left: auto; font-size: .82rem; color: var(--muted); }
+.pcg-table th[data-sort] { cursor: pointer; user-select: none; }
+.pcg-table th[data-sort]:hover { background: #1d2f9a; }
+.pcg-table th .pcg-ar { opacity: .5; font-size: .7rem; margin-left: 4px; }
+.pcg-table th.pcg-on .pcg-ar { opacity: 1; color: #1ed86c; }
+.pcg-table tr.pcg-gh td { background: #eef2ff; font-weight: 700; color: #1d2f9a; border-bottom: 1px solid #c7d2fe; }
+.pcg-table tr.pcg-gh td span { font-weight: 600; color: var(--muted); font-size: .8rem; margin-left: 10px; }
 .pcg-body > #pcg-monthly .pcg-tablebox, .pcg-body > #pcg-topics .pcg-tablebox { max-height: none; }
 .pcg-tabs { display: flex; gap: 4px; background: #eef0f6; border-radius: 10px; padding: 4px; }
 .pcg-tab { flex: 1; font: inherit; font-size: .85rem; font-weight: 600; border: 0; background: transparent; color: var(--muted); border-radius: 8px; padding: 6px 4px; cursor: pointer; white-space: nowrap; }
@@ -277,16 +287,27 @@ window.dash = (() => {
 
     <section class="pcg-topics" id="pcg-topics" data-page="topics" hidden>
       <h3>หัวข้อ Kaizen ที่ประเมิน</h3>
-      <span class="pcg-note">หัวข้อผ่านเมื่อกรรมการเห็นชอบอย่างน้อย 5 จาก 8 เสียง แล้วได้คะแนนตามหมวดหมู่ · แสดงตามเดือนที่เลือก</span>
+      <span class="pcg-note">หัวข้อผ่านเมื่อกรรมการเห็นชอบอย่างน้อย 5 จาก 8 เสียง แล้วได้คะแนนตามหมวดหมู่ · แสดงตามเดือนที่เลือก · กดหัวคอลัมน์เพื่อเรียง</span>
+      <div class="pcg-tbar">
+        <label>คลัง <select id="pcg-twh"></select></label>
+        <label>เรียงตาม <select id="pcg-tsort">
+          <option value="wh">คลัง (แยกกลุ่มตามคลัง)</option>
+          <option value="pts">คะแนน มาก → น้อย</option>
+          <option value="votes">เสียงเห็นชอบ มาก → น้อย</option>
+          <option value="month">เดือน</option>
+          <option value="cat">หมวดหมู่</option>
+        </select></label>
+        <span class="pcg-tsum" id="pcg-tsum"></span>
+      </div>
       <div class="pcg-tablebox">
         <table class="pcg-table" id="pcg-table">
           <thead><tr>
-            <th>เดือน</th>
-            <th>คลัง</th>
+            <th data-sort="month">เดือน<span class="pcg-ar">▼</span></th>
+            <th data-sort="wh">คลัง<span class="pcg-ar">▼</span></th>
             <th>หัวข้อ</th>
-            <th class="pcg-hide-sm">หมวดหมู่</th>
-            <th class="pcg-r">เสียงเห็นชอบ</th>
-            <th class="pcg-r">คะแนน</th>
+            <th class="pcg-hide-sm" data-sort="cat">หมวดหมู่<span class="pcg-ar">▼</span></th>
+            <th class="pcg-r" data-sort="votes">เสียงเห็นชอบ<span class="pcg-ar">▼</span></th>
+            <th class="pcg-r" data-sort="pts">คะแนน<span class="pcg-ar">▼</span></th>
           </tr></thead>
           <tbody id="pcg-tbody"></tbody>
         </table>
@@ -706,25 +727,64 @@ window.dash = (() => {
     }
   }
 
+  let tWh = 'all', tSort = 'wh', tPer = 'all';
   function drawTopics(period) {
+    tPer = period;
     const tb = document.getElementById('pcg-tbody');
     const d = dash.data('kaizen_topics');
     tb.replaceChildren();
     if (d.status !== 'ok') { const tr = el('tr'); const td = el('td'); td.colSpan = 6; td.appendChild(el('div', 'pcg-fail', 'โหลดข้อมูลไม่สำเร็จ')); tr.appendChild(td); tb.appendChild(tr); return; }
-    const list = (d.data || [])
-      .filter((t) => t.topic)
-      .filter((t) => period === 'all' || t.round === period || (period.length === 4 && t.round.startsWith(period)))
-      .sort((a, b) => (Number(b.result_points) || 0) - (Number(a.result_points) || 0) || d3.ascending(a.topic_id, b.topic_id));
+    const all = d.data || [];
+    // ลำดับคลังตามภาค (ตามลำดับในข้อมูล)
+    const order = [], regOf = {};
+    for (const t of all) if (!(t.warehouse in regOf)) { regOf[t.warehouse] = t.region; order.push(t.warehouse); }
+    const regs = [...new Set(order.map((w) => regOf[w]))];
+    const whIdx = (w) => order.indexOf(w);
+    const inP = (t) => period === 'all' || t.round === period || (period.length === 4 && t.round.startsWith(period));
+    const sel = document.getElementById('pcg-twh');
+    const cnt = {}; for (const t of all) if (t.topic && inP(t)) cnt[t.warehouse] = (cnt[t.warehouse] || 0) + 1;
+    sel.replaceChildren(new Option(`ทุกคลัง (${Object.values(cnt).reduce((a, b) => a + b, 0)})`, 'all'));
+    for (const r of regs) {
+      const og = document.createElement('optgroup'); og.label = r;
+      for (const w of order.filter((x) => regOf[x] === r)) og.appendChild(new Option(`${w} (${cnt[w] || 0})`, w));
+      sel.appendChild(og);
+    }
+    if (tWh !== 'all' && !order.includes(tWh)) tWh = 'all';
+    sel.value = tWh;
+    document.getElementById('pcg-tsort').value = tSort;
+    document.querySelectorAll('#pcg-table th[data-sort]').forEach((th) => th.classList.toggle('pcg-on', th.dataset.sort === tSort));
+    const P = (t) => Number(t.result_points) || 0, V = (t) => Number(t.votes_yes) || 0;
+    const cmp = {
+      wh: (a, b) => whIdx(a.warehouse) - whIdx(b.warehouse) || d3.ascending(a.round, b.round) || P(b) - P(a),
+      pts: (a, b) => P(b) - P(a) || V(b) - V(a) || whIdx(a.warehouse) - whIdx(b.warehouse),
+      votes: (a, b) => V(b) - V(a) || P(b) - P(a) || whIdx(a.warehouse) - whIdx(b.warehouse),
+      month: (a, b) => d3.ascending(a.round, b.round) || whIdx(a.warehouse) - whIdx(b.warehouse),
+      cat: (a, b) => d3.ascending(a.category, b.category) || P(b) - P(a),
+    }[tSort];
+    const list = all.filter((t) => t.topic && inP(t) && (tWh === 'all' || t.warehouse === tWh)).sort(cmp);
+    const ok = list.filter((t) => P(t) > 0);
+    document.getElementById('pcg-tsum').textContent = `${list.length} หัวข้อ · ผ่าน ${ok.length} · ${ok.reduce((a, t) => a + P(t), 0)} คะแนน`;
+    let last = null;
     for (const t of list) {
+      if (tSort === 'wh' && t.warehouse !== last) {
+        last = t.warehouse;
+        const g = list.filter((x) => x.warehouse === last), gp = g.filter((x) => P(x) > 0);
+        const tr = el('tr', 'pcg-gh'), td = el('td', null, `${last} · ${regOf[last]}`); td.colSpan = 6;
+        td.appendChild(el('span', null, `ส่ง ${g.length} หัวข้อ · ผ่าน ${gp.length} · ${gp.reduce((a, x) => a + P(x), 0)} คะแนน`));
+        tr.appendChild(td); tb.appendChild(tr);
+      }
       const tr = el('tr');
-      const pts = Number(t.result_points) || 0;
+      const pts = P(t);
       const ptd = el('td', 'pcg-r'); ptd.appendChild(el('span', 'pcg-pill ' + (pts > 0 ? 'ok' : 'no'), pts > 0 ? `ผ่าน · ${pts}` : 'ไม่ผ่าน'));
       tr.append(el('td', null, monthLabel(t.round)), el('td', null, t.warehouse), el('td', null, t.topic),
         el('td', 'pcg-hide-sm', t.category), el('td', 'pcg-r', `${t.votes_yes}/${t.voters}`), ptd);
       tb.appendChild(tr);
     }
-    if (!list.length) { const tr = el('tr'); const td = el('td', 'pcg-note', 'ยังไม่มีหัวข้อที่ประเมินในช่วงนี้'); td.colSpan = 6; tr.appendChild(td); tb.appendChild(tr); }
+    if (!list.length) { const tr = el('tr'); const td = el('td', 'pcg-note', tWh === 'all' ? 'ยังไม่มีหัวข้อที่ประเมินในช่วงนี้' : `${tWh} ยังไม่ได้ส่งหัวข้อในช่วงนี้`); td.colSpan = 6; tr.appendChild(td); tb.appendChild(tr); }
   }
+  document.getElementById('pcg-twh').addEventListener('change', (e) => { tWh = e.target.value; drawTopics(tPer); });
+  document.getElementById('pcg-tsort').addEventListener('change', (e) => { tSort = e.target.value; drawTopics(tPer); });
+  document.querySelectorAll('#pcg-table th[data-sort]').forEach((th) => th.addEventListener('click', () => { tSort = th.dataset.sort; drawTopics(tPer); }));
 
   dash.onData(() => {
     const w = dash.data('wh_period');
